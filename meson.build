@@ -86,6 +86,10 @@ plugins = {
 
   'file': {'library': 'libgstrsfile'},
   'compress': {'library': 'libgstcompress'},
+  'c2pa': {
+    'library': 'libgstc2pa',
+    'examples': ['c2pa-sign-verify'],
+  },
   'originalbuffer': {'library': 'libgstoriginalbuffer'},
   # sodium can have an external dependency, see below
   'sodium': {},

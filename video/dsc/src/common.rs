@@ -77,3 +77,30 @@ impl From<HashMethod> for u8 {
         }
     }
 }
+
+/// Fetches content from a URI, supporting `file://` and `http(s)://` schemes.
+/// Returns the raw bytes on success, or an error string on failure.
+pub(crate) fn fetch_uri(uri: &str, timeout: std::time::Duration) -> std::result::Result<Vec<u8>, String> {
+    if let Some(path) = uri.strip_prefix("file://") {
+        std::fs::read(path)
+            .map_err(|e| format!("Failed to read {}: {}", path, e))
+    } else if uri.starts_with("http://") || uri.starts_with("https://") {
+        reqwest::blocking::Client::builder()
+            .timeout(timeout)
+            .build()
+            .map_err(|e| format!("Failed to create HTTP client: {}", e))?
+            .get(uri)
+            .send()
+            .map_err(|e| format!("HTTP request failed: {}", e))?
+            .error_for_status()
+            .map_err(|e| format!("HTTP error: {}", e))?
+            .bytes()
+            .map(|b| b.to_vec())
+            .map_err(|e| format!("Failed to read HTTP response: {}", e))
+    } else {
+        // No recognized URI scheme — treat as a plain filesystem path
+        // (backward compat: public-key-uri and key-store-path may be bare paths)
+        std::fs::read(uri)
+            .map_err(|e| format!("Failed to read {}: {}", uri, e))
+    }
+}

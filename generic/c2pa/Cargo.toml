@@ -1,0 +1,33 @@
+[package]
+name = "gst-plugin-c2pa"
+version = "0.1.0"
+authors = ["Diego Nieto <dnieto@fluendo.com>"]
+edition.workspace = true
+description = "GStreamer C2PA plugin"
+repository = "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs"
+license = "MPL-2.0"
+
+[dependencies]
+gst-c2pa-core = { path = "gst-c2pa-core" }
+glib.workspace = true
+gst = { workspace = true, features = ["v1_20"] }
+glob = "0.3"
+
+[lib]
+name = "gstc2pa"
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[build-dependencies]
+gst-plugin-version-helper.workspace = true
+
+[features]
+capi = []
+static = []
+doc = ["gst/v1_16"]
+
+[dev-dependencies]
+anyhow = "1.0"
+gst-plugin-isobmff = { path = "../../mux/isobmff" }
+rcgen = "0.14"
+rsa = { version = "0.9", features = ["pem"] }

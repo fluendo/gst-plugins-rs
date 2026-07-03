@@ -14,6 +14,13 @@ The following are the references used for this implementation:
 - **DSC Signer**: Signs data packets based on the specified hash method
 - **DSC Verifier**: Verifies the signed data
 
+## Verification result messages
+
+- `dsc-verification-result.verified`: the DSC signature result only.
+- `dsc-c2pa-verification-result.dsc-status`: the aggregate verdict, combining
+  the DSC signature and the C2PA record.
+- `dsc-c2pa-verification-result.c2pa-status`: the C2PA record only.
+
 ## Crypto stack
 
 - Runtime implementation (`dscsigner` / `dscverifier`) uses pure-Rust crypto crates (`rsa`, `sha1`, `sha2`, `x509-parser`, `rustls-pemfile`).

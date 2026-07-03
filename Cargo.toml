@@ -23,6 +23,8 @@ members = [
 
     "generic/file",
     "generic/compress",
+    "generic/c2pa",
+    "generic/c2pa/gst-c2pa-core",
     "generic/originalbuffer",
     "generic/sodium",
     "generic/threadshare",

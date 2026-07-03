@@ -1,0 +1,21 @@
+[package]
+name = "gst-c2pa-core"
+version = "0.1.0"
+edition.workspace = true
+authors = ["Fluendo S.A."]
+description = "C2PA helper library for GStreamer plugins (c2pa.hash.data bindings, BMFF/CMAF sign & verify)"
+repository = "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs"
+license = "MPL-2.0"
+
+[dependencies]
+c2pa = { version = "0.89", features = ["file_io", "rust_native_crypto"], default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+sha2 = { version = "0.10", features = ["oid"] }
+openssl = "0.10"
+
+[dev-dependencies]
+c2pa = { version = "0.89", features = ["file_io"] }
+rcgen = "0.14"
+rsa = { version = "0.9", features = ["pem"] }
