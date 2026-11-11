@@ -104,6 +104,10 @@ You will find the following plugins in this repository:
       - `ebur128level`: Filter for measuring audio loudness according to EBU R-128.
       - `rsaudioecho`: a simple echo/reverb filter.
 
+    - `audiomediaauth`: Media authenticity for raw MPEG-D USAC / xHE-AAC access units.
+      - `audiomediaauthsigner`: Signs raw USAC access units and generates an optional C2PA sidecar.
+      - `audiomediaauthverifier`: Verifies USAC media signatures and C2PA sidecars.
+
     - `audiomultimixer`:
       - `minus1mixer`: Minus-1 mixer element, creates for each input an output mix that contains all the other inputs.
 

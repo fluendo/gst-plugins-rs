@@ -66,6 +66,9 @@ plugins = {
   'audiofx': {
     'library': 'libgstrsaudiofx',
   },
+  'audiomediaauth': {
+    'library': 'libgstaudiomediaauth',
+  },
   'audiomultimixer': {
     'library': 'libgstaudiomultimixer',
   },

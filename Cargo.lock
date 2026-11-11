@@ -5503,6 +5503,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "gst-plugin-audiomediaauth"
+version = "0.16.0-alpha"
+dependencies = [
+ "gst-c2pa-core",
+ "gst-plugin-version-helper",
+ "gstreamer",
+ "gstreamer-app",
+ "gstreamer-base",
+ "gstreamer-check",
+ "rcgen",
+ "reqwest 0.12.28",
+ "rsa",
+ "rustls-pemfile",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "tempfile",
+ "url",
+ "x509-parser",
+]
+
+[[package]]
 name = "gst-plugin-audiomultimixer"
 version = "0.16.0-alpha"
 dependencies = [

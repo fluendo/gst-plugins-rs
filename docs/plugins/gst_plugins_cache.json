@@ -1,4 +1,322 @@
 {
+    "audiomediaauth": {
+        "description": "GStreamer media authenticity plugin for MPEG-D USAC / xHE-AAC",
+        "elements": {
+            "audiomediaauthsigner": {
+                "author": "Diego Nieto <dnieto@fluendo.com>",
+                "description": "Signs raw MPEG-D USAC / xHE-AAC access units with media authenticity",
+                "hierarchy": [
+                    "GstAudioMediaauthSigner",
+                    "GstBaseTransform",
+                    "GstElement",
+                    "GstObject",
+                    "GInitiallyUnowned",
+                    "GObject"
+                ],
+                "klass": "Filter/Audio",
+                "pad-templates": {
+                    "sink": {
+                        "caps": "audio/mpeg:\n    mpegversion: 4\n  stream-format: raw\n         framed: true\n",
+                        "direction": "sink",
+                        "presence": "always"
+                    },
+                    "src": {
+                        "caps": "audio/mpeg:\n    mpegversion: 4\n  stream-format: raw\n         framed: true\n",
+                        "direction": "src",
+                        "presence": "always"
+                    }
+                },
+                "properties": {
+                    "au-counter": {
+                        "blurb": "Insert authSequenceAUCounter() into every access unit in fixed-length mode",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "true",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "gboolean",
+                        "writable": true
+                    },
+                    "auth-id": {
+                        "blurb": "Authentication ID (authID)",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "0",
+                        "max": "255",
+                        "min": "0",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "guint",
+                        "writable": true
+                    },
+                    "auth-key-id": {
+                        "blurb": "Authentication key ID (authKeyID)",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "0",
+                        "max": "517",
+                        "min": "0",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "guint",
+                        "writable": true
+                    },
+                    "auth-sequence-length": {
+                        "blurb": "Number of access units per sequence in fixed-length mode",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "30",
+                        "max": "-1",
+                        "min": "1",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "guint",
+                        "writable": true
+                    },
+                    "c2pa-manifest-json": {
+                        "blurb": "Default C2PA manifest definition used when no request-c2pa-manifest signal handler is connected",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "c2pa-manifest-path": {
+                        "blurb": "Local path where the generated JUMBF is staged; empty derives it from a file:// URI or the temporary directory",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "c2pa-manifest-uri-template": {
+                        "blurb": "URI template for the C2PA sidecar; {uuid} is replaced with the content UUID",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "file:///tmp/audiomediaauth-c2pa-{uuid}.c2pa",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "content-uuid": {
+                        "blurb": "RFC 9562 UUID of the related stream in canonical hyphenated form; empty disables authUUID",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "enable-c2pa": {
+                        "blurb": "Generate a C2PA sidecar manifest bound to the authentication configuration",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "false",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gboolean",
+                        "writable": true
+                    },
+                    "hash-method": {
+                        "blurb": "Hash algorithm used for the authentication signature",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "sha256 (2)",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "GstAudioMediaauthHashMethod",
+                        "writable": true
+                    },
+                    "private-key-path": {
+                        "blurb": "Path to the PEM RSA private key (PKCS#8 or PKCS#1); empty selects digest-only mode",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "public-key-uri": {
+                        "blurb": "URI of the public key or certificate; with enable-c2pa it is the certificate chain used to sign the C2PA manifest",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "sequence-mode": {
+                        "blurb": "Sequence boundary mode: IPF-aligned or a fixed number of access units",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "ipf (1)",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "GstAudioMediaauthSequenceMode",
+                        "writable": true
+                    },
+                    "timestamp-type": {
+                        "blurb": "Timestamp signalling inserted into the authentication extension in fixed-length mode",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "none (0)",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "GstAudioMediaauthTimestampType",
+                        "writable": true
+                    }
+                },
+                "rank": "none",
+                "signals": {
+                    "request-c2pa-manifest": {
+                        "args": [
+                            {
+                                "name": "arg0",
+                                "type": "gchararray"
+                            },
+                            {
+                                "name": "arg1",
+                                "type": "gchararray"
+                            }
+                        ],
+                        "return-type": "GBytes",
+                        "when": "last"
+                    }
+                }
+            },
+            "audiomediaauthverifier": {
+                "author": "Diego Nieto <dnieto@fluendo.com>",
+                "description": "Verifies media authenticity of raw MPEG-D USAC / xHE-AAC access units",
+                "hierarchy": [
+                    "GstAudioMediaauthVerifier",
+                    "GstBaseTransform",
+                    "GstElement",
+                    "GstObject",
+                    "GInitiallyUnowned",
+                    "GObject"
+                ],
+                "klass": "Filter/Audio",
+                "pad-templates": {
+                    "sink": {
+                        "caps": "audio/mpeg:\n    mpegversion: 4\n  stream-format: raw\n         framed: true\n",
+                        "direction": "sink",
+                        "presence": "always"
+                    },
+                    "src": {
+                        "caps": "audio/mpeg:\n    mpegversion: 4\n  stream-format: raw\n         framed: true\n",
+                        "direction": "src",
+                        "presence": "always"
+                    }
+                },
+                "properties": {
+                    "cache-c2pa-manifest": {
+                        "blurb": "Cache fetched C2PA sidecar manifests by URI",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "true",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "gboolean",
+                        "writable": true
+                    },
+                    "fail-on-c2pa-error": {
+                        "blurb": "Return a flow error when C2PA verification fails",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "false",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "gboolean",
+                        "writable": true
+                    },
+                    "fail-on-verification-error": {
+                        "blurb": "Return a flow error when the aggregate media authenticity result is invalid",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "false",
+                        "mutable": "null",
+                        "readable": true,
+                        "type": "gboolean",
+                        "writable": true
+                    },
+                    "public-key-uri": {
+                        "blurb": "URI of the public key or certificate used to verify RSA signatures when the stream is not bound to a C2PA sidecar",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    },
+                    "trust-store-path": {
+                        "blurb": "PEM file or directory with trusted CA certificates for C2PA",
+                        "conditionally-available": false,
+                        "construct": false,
+                        "construct-only": false,
+                        "controllable": false,
+                        "default": "NULL",
+                        "mutable": "ready",
+                        "readable": true,
+                        "type": "gchararray",
+                        "writable": true
+                    }
+                },
+                "rank": "none"
+            }
+        },
+        "filename": "gstaudiomediaauth",
+        "license": "MPL-2.0",
+        "other-types": {},
+        "package": "gst-plugin-audiomediaauth",
+        "source": "gst-plugin-audiomediaauth",
+        "tracers": {},
+        "url": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs"
+    },
     "audiomultimixer": {
         "description": "Audio Multimixer Plugin",
         "elements": {
