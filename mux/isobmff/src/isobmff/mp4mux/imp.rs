@@ -2819,6 +2819,7 @@ impl ElementImpl for ISOMP4Mux {
                     .field("rate", gst::IntRange::<i32>::new(1, i32::MAX))
                     .build(),
                 gst::Structure::builder("audio/x-ac4")
+                    .field("stream-format", "raw")
                     .field("channels", gst::IntRange::<i32>::new(1, u16::MAX as i32))
                     .field("rate", gst::IntRange::<i32>::new(1, i32::MAX))
                     .build(),

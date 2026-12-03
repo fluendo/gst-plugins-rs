@@ -1192,11 +1192,9 @@ fn test_ac4_mux_boxes() {
     init();
 
     let mut fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    fixture.push("tests/Audio_ID_720p_25fps_h264_6ch_128kbps_ac4.mp4");
+    fixture.push("tests/ac4_2ch_48khz.mp4");
     let temp_dir = tempdir().unwrap();
-    let temp_file_path = temp_dir
-        .path()
-        .join("Audio_ID_720p_25fps_h264_6ch_128kbps_ac4.mp4");
+    let temp_file_path = temp_dir.path().join("ac4_2ch_48khz.mp4");
     let location = temp_file_path.as_path();
     let pipeline_text = format!(
         "filesrc location={fixture:?} ! qtdemux ! \
@@ -1224,7 +1222,7 @@ fn test_ac4_mux_boxes() {
         ExpectedConfiguration {
             is_audio: true,
             has_stss: true, // AC-4 has non-I-frames
-            audio_channel_count: 6,
+            audio_channel_count: 2,
             audio_sample_rate: 48000.into(),
             audio_sample_size: 16,
             ..Default::default()
