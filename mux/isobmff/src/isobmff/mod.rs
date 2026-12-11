@@ -490,6 +490,9 @@ pub(crate) struct TrackConfiguration {
     // Codec-specific boxes to be included in the sample entry
     pub(crate) codec_specific_boxes: Vec<u8>,
 
+    // AC-4 base sampling frequency from `ac4_toc/fs_index` (ETSI TS 103 190-2, table E.3)
+    pub(crate) ac4_rate: Option<u16>,
+
     // Tags meta for audio language and video orientation
     pub(crate) language_code: Option<[u8; 3]>,
     pub(crate) orientation: &'static transform_matrix::TransformMatrix,

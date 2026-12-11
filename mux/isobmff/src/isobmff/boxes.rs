@@ -2253,13 +2253,27 @@ fn write_audio_sample_entry(v: &mut Vec<u8>, stream: &TrackConfiguration) -> Res
         _ => 16u16,
     };
 
+    // ETSI TS 103 190-2, table E.3: both fields are ignored by decoders. AC-4
+    // caps carry neither, so use 2 channels and the fs_index sampling rate.
+    let (channels, rate) = match s.name().as_str() {
+        "audio/x-ac4" => (
+            2u16,
+            stream
+                .ac4_rate
+                .context("AC-4 stream without base sampling frequency")?,
+        ),
+        _ => (
+            u16::try_from(s.get::<i32>("channels").context("no channels")?)
+                .context("too many channels")?,
+            u16::try_from(s.get::<i32>("rate").context("no rate")?).unwrap_or(0),
+        ),
+    };
+
     write_sample_entry_box(v, fourcc, move |v| {
         // Reserved
         v.extend([0u8; 2 * 4]);
 
         // Channel count
-        let channels = u16::try_from(s.get::<i32>("channels").context("no channels")?)
-            .context("too many channels")?;
         v.extend(channels.to_be_bytes());
 
         // Sample size
@@ -2272,7 +2286,6 @@ fn write_audio_sample_entry(v: &mut Vec<u8>, stream: &TrackConfiguration) -> Res
         v.extend([0u8; 2]);
 
         // Sample rate
-        let rate = u16::try_from(s.get::<i32>("rate").context("no rate")?).unwrap_or(0);
         v.extend((u32::from(rate) << 16).to_be_bytes());
 
         // Codec specific boxes
@@ -2505,8 +2518,8 @@ pub(crate) fn create_dec3(buffer: &gst::BufferRef) -> Result<Vec<u8>, Error> {
     Ok(dec3)
 }
 
-/// Create AC-4 `dac4` box.
-pub(crate) fn create_dac4(buffer: &gst::BufferRef) -> Result<Vec<u8>, Error> {
+/// Create AC-4 `dac4` box, plus the base sampling rate from `ac4_toc/fs_index`.
+pub(crate) fn create_dac4(buffer: &gst::BufferRef) -> Result<(Vec<u8>, u16), Error> {
     use bitstream_io::{BitRead as _, BitWrite as _};
 
     let map = buffer
@@ -2520,14 +2533,23 @@ pub(crate) fn create_dac4(buffer: &gst::BufferRef) -> Result<Vec<u8>, Error> {
     let header = reader
         .parse::<ac4::Ac4Toc>()
         .context("Parsing AC-4 table of content")?;
+    let toc_end = usize::try_from(reader.position_in_bits().context("AC-4 TOC position")? / 8)
+        .map_err(|_| anyhow::anyhow!("AC-4 TOC end out of range"))?;
+    let immersive_audio_indicator = header
+        .presentation_immersive_flags(map.as_slice(), toc_end)
+        .context("Parsing AC-4 presentation substreams")?;
+    let de_indicator = header.presentation_de_indicators(map.as_slice(), toc_end);
+
+    let dsi = ac4::Dac4::from_toc(&header, &de_indicator, &immersive_audio_indicator)?;
+    let sample_rate = dsi.base_sample_rate();
 
     let mut dac4 = Vec::with_capacity(11);
     let mut writer = bitstream_io::BitWriter::endian(&mut dac4, bitstream_io::BigEndian);
     writer
-        .build(&ac4::Dac4::from_toc(&header)?)
+        .build(&dsi)
         .context("Writing ac4_dsi_v1 in dac4 box")?;
 
-    Ok(dac4)
+    Ok((dac4, sample_rate))
 }
 
 /// Create `pcmC` box for raw audio.
@@ -2580,6 +2602,7 @@ mod tests {
             trak_timescale: 48_000,
             extra_header_data: None,
             codec_specific_boxes: create_pcmc(&audio_info).unwrap(),
+            ac4_rate: None,
             language_code: None,
             orientation: &IDENTITY_MATRIX,
             avg_bitrate: None,
