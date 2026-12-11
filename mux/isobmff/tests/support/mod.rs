@@ -482,7 +482,7 @@ fn check_ac4_codec_sanity(ac4: &[u8], expected_config: &ExpectedConfiguration) {
         let atom = mp4_atom::Any::decode(&mut buf)
             .expect("failed to decode child box of AC-4 sample entry");
         match atom {
-            mp4_atom::Any::Unknown(kind,plyload ) if kind == mp4_atom::FourCC::new(b"dac4") => {
+            mp4_atom::Any::Unknown(kind, plyload) if kind == mp4_atom::FourCC::new(b"dac4") => {
                 found_dac4 = true;
                 check_ac4_sample_entry_sanity(&plyload, expected_config);
             }
@@ -606,15 +606,10 @@ fn check_eac3_sample_entry_sanity(
     );
 }
 
-fn check_ac4_sample_entry_sanity(
-    dac4: &[u8],
-    _expected_config: &ExpectedConfiguration,
-) {
+fn check_ac4_sample_entry_sanity(dac4: &[u8], _expected_config: &ExpectedConfiguration) {
     const EXPECTED_DAC4: &[u8] = &[
-        0x20, 0xa4, 0x01, 0x40, 0x00, 0x00, 0x00, 0x1f,
-        0xff, 0xff, 0xff, 0xe0, 0x01, 0x0f, 0xf8, 0x00,
-        0x00, 0x08, 0x40, 0x00, 0x00, 0x4a, 0x02, 0x00,
-        0x00, 0x00, 0x60, 0x00, 0x00,
+        0x20, 0xa4, 0x01, 0x40, 0x00, 0x00, 0x00, 0x1f, 0xff, 0xff, 0xff, 0xe0, 0x01, 0x0f, 0xf8,
+        0x00, 0x00, 0x08, 0x40, 0x00, 0x00, 0x4a, 0x02, 0x00, 0x00, 0x00, 0x60, 0x00, 0x80,
     ];
     assert_eq!(dac4, EXPECTED_DAC4);
 }

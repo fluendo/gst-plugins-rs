@@ -202,6 +202,9 @@ struct Stream {
     /// Codec-specific boxes to be included in the sample entry
     codec_specific_boxes: Vec<u8>,
 
+    /// AC-4 base sampling frequency from the TOC (`fs_index`), if AC-4.
+    ac4_rate: Option<u16>,
+
     /// Language code from tags
     language_code: Option<[u8; 3]>,
 
@@ -318,10 +321,17 @@ impl Stream {
                     .mul_div_round(100, fps.denom() as u32)
                     .unwrap_or(DEFAULT_TIMESCALE)
             }
-            _ => match s.get::<i32>("rate") {
-                Ok(rate) => rate as u32,
-                _ => DEFAULT_TIMESCALE,
-            },
+            _ => {
+                // AC-4 caps carry no rate; time at fs_index (table E.3).
+                if s.name().as_str() == "audio/x-ac4" {
+                    self.ac4_rate.map(u32::from).unwrap_or(DEFAULT_TIMESCALE)
+                } else {
+                    match s.get::<i32>("rate") {
+                        Ok(rate) => rate as u32,
+                        _ => DEFAULT_TIMESCALE,
+                    }
+                }
+            }
         }
     }
 
@@ -1574,6 +1584,7 @@ impl MP4Mux {
             let mut delta_frames = DeltaFrames::IntraOnly;
             let mut discard_header_buffers = false;
             let mut codec_specific_boxes = Vec::new();
+            let mut ac4_rate = None;
             let mut chnl_layout_info = None;
 
             match s.name().as_str() {
@@ -1695,12 +1706,15 @@ impl MP4Mux {
                     delta_frames = DeltaFrames::PredictiveOnly;
 
                     codec_specific_boxes = match create_dac4(&first_buffer) {
-                        Ok(boxes) => boxes,
+                        Ok((boxes, rate)) => {
+                            ac4_rate = Some(rate);
+                            boxes
+                        }
                         Err(err) => {
                             gst::error!(
                                 CAT,
                                 obj = pad,
-                                "Failed to create AC-4 codec specific box: {err}"
+                                "Failed to create AC-4 codec specific box: {err:#}"
                             );
                             return Err(gst::FlowError::NotNegotiated);
                         }
@@ -1759,6 +1773,7 @@ impl MP4Mux {
                 running_time_utc_time_mapping: None,
                 extra_header_data: None,
                 codec_specific_boxes,
+                ac4_rate,
                 language_code,
                 global_orientation,
                 stream_orientation,
@@ -2579,6 +2594,7 @@ impl AggregatorImpl for MP4Mux {
                     tai_clock_info: stream.tai_clock_info,
                     auxiliary_info: stream.aux_info,
                     codec_specific_boxes: stream.codec_specific_boxes.clone(),
+                    ac4_rate: stream.ac4_rate,
                     chnl_layout_info: stream.chnl_layout_info.clone(),
                 });
             }
@@ -2820,8 +2836,6 @@ impl ElementImpl for ISOMP4Mux {
                     .build(),
                 gst::Structure::builder("audio/x-ac4")
                     .field("stream-format", "raw")
-                    .field("channels", gst::IntRange::<i32>::new(1, u16::MAX as i32))
-                    .field("rate", gst::IntRange::<i32>::new(1, i32::MAX))
                     .build(),
                 gst::Structure::builder("audio/x-raw")
                     .field(
